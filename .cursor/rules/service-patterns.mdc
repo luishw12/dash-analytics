@@ -1,0 +1,74 @@
+---
+globs: **/service/*.java
+description: Padrões para Services do projeto
+---
+
+# Padrões para Services
+
+## Estrutura de Service
+
+Todos os services devem seguir estes padrões:
+
+1. **Anotação @Service**: Marcar como componente Spring
+2. **Injeção de Dependência**: Usar `@Autowired` no construtor
+3. **Métodos Públicos**: Expor funcionalidades através de métodos públicos
+4. **Tratamento de Erros**: Implementar try-catch adequado
+5. **Documentação**: Incluir JavaDoc para métodos públicos
+
+## Padrões de Nomenclatura
+
+- **Busca Básica**: `getAll...()`, `get...ByPage()`, `search...ByTerm()`
+- **Busca Específica**: `search...ByType()`, `search...ByRarity()`, `search...ByWeapon()`
+- **Busca Avançada**: `search...Advanced()`, `search...WithParams()`
+- **Análise**: `get...Statistics()`, `calculate...()`
+
+## Exemplo de Service
+
+```java
+@Service
+public class ExampleService {
+    private final RestTemplate restTemplate;
+    private final ApiConfig apiConfig;
+    
+    @Autowired
+    public ExampleService(RestTemplate restTemplate, ApiConfig apiConfig) {
+        this.restTemplate = restTemplate;
+        this.apiConfig = apiConfig;
+    }
+    
+    public ResponseDTO searchItems(SearchParams params) {
+        // Implementação
+    }
+}
+```
+
+## Padrões Específicos
+
+### Service de Trade Records
+- **Busca por Item**: `getTradeRecords(String itemId, Long timestamp)`
+- **Busca Múltipla**: `getMultipleTradeRecords(String[] itemIds, Long timestamp)`
+- **Análise**: `getTradeRecordStatistics(TradeRecordResponseDTO response)`
+
+### Service de Análise de Skins
+- **Análise Principal**: `analyzeRecent(int limit)`
+- **Busca Skins**: `fetchRecentSkins(int limit)`
+- **Análise Individual**: `analyzeSkin(SkinRaw skin)`
+- **Log de Análise**: `logSkinAnalysis(SkinRaw skin, SkinAnalysis analysis)`
+
+### Estratégia de Preços
+- **Sugestão**: `suggestPrice(SkinRaw skinRaw, Features features)`
+- **Valor Líquido**: `calculateLiquidValue(BigDecimal precoVenda)`
+- **Margem**: `calculateMargin(BigDecimal precoAtual, BigDecimal valorLiquido)`
+- **Margem %**: `calculateMarginPercentage(BigDecimal precoAtual, BigDecimal valorLiquido)`
+
+### Extrator de Features
+- **Extração**: `extract(SkinRaw skinRaw)`
+- **Features Concorrentes**: `extractCompetitorFeatures(List<BigDecimal> precos, Features.FeaturesBuilder builder)`
+- **Features Histórico**: `extractHistoricalFeatures(List<BigDecimal> historico, Features.FeaturesBuilder builder)`
+- **Features Liquidez**: `extractLiquidityFeatures(SkinRaw skin, Features.FeaturesBuilder builder)`
+
+## Referências
+
+- [ItemApiService.java](mdc:src/main/java/com/dash/dash_analitics/service/ItemApiService.java) - Service principal do projeto
+- [TradeRecordApiService.java](mdc:src/main/java/com/dash/dash_analitics/service/TradeRecordApiService.java) - Service de trade records
+- [ApiConfig.java](mdc:src/main/java/com/dash/dash_analitics/config/ApiConfig.java) - Configuração de API

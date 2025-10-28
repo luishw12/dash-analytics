@@ -1,0 +1,27 @@
+# Arquivo de override para desenvolvimento local
+# Este arquivo é usado para sobrescrever configurações do docker-compose.yml
+
+version: '3.8'
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"  # Expor porta para acesso local
+    environment:
+      POSTGRES_DB: dash_analytics
+      POSTGRES_USER: dash_user
+      POSTGRES_PASSWORD: dash_password
+
+  app:
+    # Para desenvolvimento, você pode montar o código fonte
+    volumes:
+      - ./src:/app/src
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      # Configurações de debug
+      JAVA_OPTS: "-Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=5005"
+    ports:
+      - "8080:8080"
+      - "5005:5005"  # Porta para debug remoto
+
+

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard ML</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+    h1 { margin-bottom: 4px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 8px; border-bottom: 1px solid #eee; text-align: left; }
+    .muted { color: #666; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; }
+    .kpi { background: #fafafa; padding: 12px; border-radius: 8px; border: 1px solid #eee; }
+  </style>
+  <script>
+    async function loadMetrics() {
+      const modelName = new URLSearchParams(location.search).get('model') || 'skin_analysis_model';
+      const res = await fetch(`/api/ml/metrics/${modelName}`);
+      const data = await res.json();
+      const latest = data[0];
+
+      document.getElementById('model').textContent = modelName;
+      if (!latest) return;
+
+      document.getElementById('version').textContent = latest.version;
+      document.getElementById('examples').textContent = latest.examples;
+      document.getElementById('features').textContent = latest.features;
+      document.getElementById('folds').textContent = latest.cvFolds;
+      document.getElementById('rmse').textContent = Number(latest.rmse).toFixed(4);
+      document.getElementById('mae').textContent = Number(latest.mae).toFixed(4);
+      document.getElementById('r2').textContent = Number(latest.r2).toFixed(4);
+      document.getElementById('trainer').textContent = latest.trainerInfo;
+
+      const tbody = document.getElementById('history');
+      tbody.innerHTML = '';
+      data.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${m.version}</td><td>${m.examples}</td><td>${m.features}</td><td>${m.cvFolds}</td><td>${Number(m.rmse).toFixed(4)}</td><td>${Number(m.mae).toFixed(4)}</td><td>${Number(m.r2).toFixed(4)}</td><td>${m.createdAt}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    window.addEventListener('DOMContentLoaded', loadMetrics);
+  </script>
+  </head>
+  <body>
+    <h1>Dashboard de ML <span class="muted" id="model"></span></h1>
+    <div class="grid">
+      <div class="kpi">Versão: <b id="version">-</b></div>
+      <div class="kpi">Exemplos: <b id="examples">-</b></div>
+      <div class="kpi">Features: <b id="features">-</b></div>
+      <div class="kpi">Folds: <b id="folds">-</b></div>
+      <div class="kpi">RMSE: <b id="rmse">-</b></div>
+      <div class="kpi">MAE: <b id="mae">-</b></div>
+      <div class="kpi">R²: <b id="r2">-</b></div>
+    </div>
+    <div class="card">
+      <div><b>Treinadores</b>: <span id="trainer">-</span></div>
+    </div>
+    <div class="card">
+      <h3>Histórico</h3>
+      <table>
+        <thead>
+          <tr><th>Versão</th><th>Exemplos</th><th>Feat</th><th>Folds</th><th>RMSE</th><th>MAE</th><th>R²</th><th>Criado</th></tr>
+        </thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </body>
+  </html>
+

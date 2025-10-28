@@ -1,0 +1,50 @@
+---
+alwaysApply: true
+description: Estrutura do projeto Dash Analytics
+---
+
+# Estrutura do Projeto Dash Analytics
+
+Este é um projeto Spring Boot para análise de dados de itens do CS:GO/CS2 do DashSkins.
+
+## Estrutura Principal
+
+- **Entry Point**: [DashAnaliticsApplication.java](mdc:src/main/java/com/dash/dash_analitics/DashAnaliticsApplication.java) - Classe principal do Spring Boot
+- **DTOs**: [dto/](mdc:src/main/java/com/dash/dash_analitics/dto/) - Data Transfer Objects para mapeamento JSON
+- **Service**: [service/](mdc:src/main/java/com/dash/dash_analitics/service/) - Lógica de negócio e integração com API
+- **Controller**: [controller/](mdc:src/main/java/com/dash/dash_analitics/controller/) - Endpoints REST
+- **Config**: [config/](mdc:src/main/java/com/dash/dash_analitics/config/) - Configurações da aplicação
+
+## DTOs Principais
+
+- [ItemResponseDTO.java](mdc:src/main/java/com/dash/dash_analitics/dto/ItemResponseDTO.java) - Response principal da API
+- [ItemDTO.java](mdc:src/main/java/com/dash/dash_analitics/dto/ItemDTO.java) - Item individual
+- [ItemSearchParams.java](mdc:src/main/java/com/dash/dash_analitics/dto/ItemSearchParams.java) - Parâmetros de busca
+- [TradeRecordResponseDTO.java](mdc:src/main/java/com/dash/dash_analitics/dto/TradeRecordResponseDTO.java) - Response de trade records
+- [TradeRecordDTO.java](mdc:src/main/java/com/dash/dash_analitics/dto/TradeRecordDTO.java) - Trade record individual
+
+## Services Principais
+
+- [ItemApiService.java](mdc:src/main/java/com/dash/dash_analitics/service/ItemApiService.java) - Service para consumir API de itens
+- [TradeRecordApiService.java](mdc:src/main/java/com/dash/dash_analitics/service/TradeRecordApiService.java) - Service para consumir API de trade records
+- [SkinAnalysisService.java](mdc:src/main/java/com/dash/dash_analitics/service/SkinAnalysisService.java) - Service principal de análise de skins
+- [PricingStrategy.java](mdc:src/main/java/com/dash/dash_analitics/service/PricingStrategy.java) - Estratégia de preços e margens
+- [FeatureExtractor.java](mdc:src/main/java/com/dash/dash_analitics/service/FeatureExtractor.java) - Extrator de features para ML
+
+## Entidades JPA
+
+- [SkinAnalysis.java](mdc:src/main/java/com/dash/dash_analitics/entity/SkinAnalysis.java) - Análises de skins
+- [MlModel.java](mdc:src/main/java/com/dash/dash_analitics/entity/MlModel.java) - Modelos de ML
+
+## ML e Utilitários
+
+- [MlScorer.java](mdc:src/main/java/com/dash/dash_analitics/ml/MlScorer.java) - Scorer de ML
+- [MlTrainer.java](mdc:src/main/java/com/dash/dash_analitics/ml/MlTrainer.java) - Treinador de modelos
+- [AnsiLogger.java](mdc:src/main/java/com/dash/dash_analitics/util/AnsiLogger.java) - Logger colorido
+
+## Configuração
+
+- [application.properties](mdc:src/main/resources/application.properties) - Configurações da aplicação
+- [SkinAnalysisProperties.java](mdc:src/main/java/com/dash/dash_analitics/config/SkinAnalysisProperties.java) - Propriedades de análise
+- [CacheConfig.java](mdc:src/main/java/com/dash/dash_analitics/config/CacheConfig.java) - Configuração de cache
+- [pom.xml](mdc:pom.xml) - Dependências Maven

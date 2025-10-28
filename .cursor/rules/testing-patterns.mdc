@@ -1,0 +1,82 @@
+---
+globs: **/test/**/*.java
+description: Padrões para testes unitários
+---
+
+# Padrões para Testes
+
+## Estrutura de Testes
+
+Todos os testes devem seguir estes padrões:
+
+1. **Anotação @SpringBootTest**: Para testes de integração
+2. **@Autowired**: Para injetar dependências
+3. **Nomenclatura**: `testMethodName_ExpectedBehavior_StateUnderTest()`
+4. **Assertions**: Usar `assertNotNull`, `assertTrue`, `assertEquals`
+5. **Documentação**: Incluir comentários explicativos
+
+## Padrões de Teste
+
+### Teste de Service
+```java
+@SpringBootTest
+public class ServiceTest {
+    
+    @Autowired
+    private Service service;
+    
+    @Test
+    public void testSearchItems_ValidParams_ReturnsResponse() {
+        // Arrange
+        SearchParams params = new SearchParams();
+        
+        // Act
+        ResponseDTO response = service.searchItems(params);
+        
+        // Assert
+        assertNotNull(response);
+        assertNotNull(response.getResults());
+    }
+}
+```
+
+### Teste de Controller
+```java
+@SpringBootTest
+@AutoConfigureTestDatabase
+public class ControllerTest {
+    
+    @Autowired
+    private TestRestTemplate restTemplate;
+    
+    @Test
+    public void testGetAllItems_ValidRequest_ReturnsOk() {
+        ResponseEntity<ResponseDTO> response = restTemplate.getForEntity(
+            "/api/items", ResponseDTO.class);
+        
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+    }
+}
+```
+
+## Testes de Análise de Skins
+
+### PricingStrategyTest
+- **Teste de Sugestão**: `testSuggestPrice()`
+- **Teste de Valor Líquido**: `testCalculateLiquidValue()`
+- **Teste de Margem**: `testCalculateMargin()`
+- **Teste de Margem %**: `testCalculateMarginPercentage()`
+
+### FeatureExtractorTest
+- **Teste de Extração**: `testExtract()`
+- **Teste de Features Concorrentes**: `testExtractCompetitorFeatures()`
+- **Teste de Features Histórico**: `testExtractHistoricalFeatures()`
+- **Teste de Features Liquidez**: `testExtractLiquidityFeatures()`
+- **Teste de Normalização**: `testNormalize()`
+
+## Referências
+
+- [ItemApiServiceTest.java](mdc:src/test/java/com/dash/dash_analitics/ItemApiServiceTest.java) - Exemplo de testes do service
+- [PricingStrategyTest.java](mdc:src/test/java/com/dash/dash_analitics/service/PricingStrategyTest.java) - Teste da estratégia de preços
+- [FeatureExtractorTest.java](mdc:src/test/java/com/dash/dash_analitics/service/FeatureExtractorTest.java) - Teste do extrator de features

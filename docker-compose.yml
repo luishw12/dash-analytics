@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: dash-analytics-postgres
+    environment:
+      POSTGRES_DB: dash_analytics
+      POSTGRES_USER: dash_user
+      POSTGRES_PASSWORD: dash_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
+    networks:
+      - dash-network
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: dash-analytics-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    depends_on:
+      - postgres
+    networks:
+      - dash-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  dash-network:
+    driver: bridge

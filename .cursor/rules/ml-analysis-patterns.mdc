@@ -1,0 +1,128 @@
+---
+globs: **/ml/*.java,**/service/*Analysis*.java,**/service/*Strategy*.java,**/service/*Extractor*.java
+description: Padrões para ML e Análise de Skins
+---
+
+# Padrões para ML e Análise de Skins
+
+## Estrutura de Análise
+
+### Service Principal de Análise
+- **Análise Principal**: `analyzeRecent(int limit)`
+- **Busca Skins**: `fetchRecentSkins(int limit)`
+- **Análise Individual**: `analyzeSkin(SkinRaw skin)`
+- **Log de Análise**: `logSkinAnalysis(SkinRaw skin, SkinAnalysis analysis)`
+
+### Estratégia de Preços
+- **Sugestão**: `suggestPrice(SkinRaw skinRaw, Features features)`
+- **Valor Líquido**: `calculateLiquidValue(BigDecimal precoVenda)`
+- **Margem**: `calculateMargin(BigDecimal precoAtual, BigDecimal valorLiquido)`
+- **Margem %**: `calculateMarginPercentage(BigDecimal precoAtual, BigDecimal valorLiquido)`
+
+### Extrator de Features
+- **Extração**: `extract(SkinRaw skinRaw)`
+- **Features Concorrentes**: `extractCompetitorFeatures(List<BigDecimal> precos, Features.FeaturesBuilder builder)`
+- **Features Histórico**: `extractHistoricalFeatures(List<BigDecimal> historico, Features.FeaturesBuilder builder)`
+- **Features Liquidez**: `extractLiquidityFeatures(SkinRaw skin, Features.FeaturesBuilder builder)`
+
+## Padrões de ML
+
+### MlScorer
+- **Score Principal**: `score(Features features)`
+- **Fallback**: `calculateFallbackScore(Features features)`
+- **Carregar Modelo**: `loadLatestModel()`
+- **Deserializar**: `deserializeModel(byte[] modelBlob)`
+
+### MlTrainer
+- **Re-treinar**: `refitAndPersist(List<SkinAnalysis> trainingData)`
+- **Preparar Dataset**: `prepareTrainingDataset(List<SkinAnalysis> trainingData)`
+- **Treinar Modelo**: `trainModel(TrainingDataset dataset)`
+- **Salvar Modelo**: `saveModel(Object model)`
+
+## Padrões de Features
+
+### Features Básicas
+- **Preços Concorrentes**: mediana, média, min, max, std
+- **Histórico de Preços**: mediana, média, min, max, std, volatilidade
+- **Liquidez**: vendas_24h, vendas_7d, tempo_ultima_venda
+- **Z-scores**: preço vs concorrentes, preço vs histórico
+
+### Normalização
+- **Min-Max Robusto**: usar percentis 10 e 90
+- **Z-score**: normalização por média e desvio padrão
+- **Clamp**: limitar valores entre 0 e 1
+
+## Padrões de Logging
+
+### AnsiLogger
+- **Cabeçalho**: `logHeader(String skinName)`
+- **Linha de Dados**: `logDataLine(String label, String value)`
+- **Observação**: `logObservation(String observation)`
+- **Score**: `logScore(int score)`
+
+### Cores
+- **Ciano/Negrito**: Cabeçalhos
+- **Verde**: Valores positivos
+- **Amarelo**: Alertas
+- **Vermelho**: Riscos altos
+
+## Padrões de Cache
+
+### CacheConfig
+- **TTL**: 90 segundos por padrão
+- **Tamanho**: 1000 entradas por padrão
+- **Chave**: baseada em parâmetros da requisição
+
+## Padrões de Configuração
+
+### SkinAnalysisProperties
+- **Taxa de Venda**: `taxaVenda` (default 0.05)
+- **Timeout API**: `apiTimeoutMs` (default 5000)
+- **TTL Cache**: `cacheTtlSeconds` (default 90)
+- **Limite**: `limit` (default 30)
+- **Pesos Score**: `pesoMargem`, `pesoLiquidez`, `pesoDesconto`, `pesoVolatilidade`
+
+## Exemplo de Service de Análise
+
+```java
+@Service
+@RequiredArgsConstructor
+public class SkinAnalysisService {
+    
+    private final ItemApiService itemApiService;
+    private final PricingStrategy pricingStrategy;
+    private final FeatureExtractor featureExtractor;
+    private final MlScorer mlScorer;
+    private final MlTrainer mlTrainer;
+    private final SkinAnalysisRepository skinAnalysisRepository;
+    private final AnsiLogger ansiLogger;
+    
+    public AnalysisSummary analyzeRecent(int limit) {
+        // Buscar skins recentes
+        List<SkinRaw> skins = fetchRecentSkins(limit);
+        
+        // Analisar cada skin
+        List<SkinAnalysis> analyses = new ArrayList<>();
+        for (SkinRaw skin : skins) {
+            SkinAnalysis analysis = analyzeSkin(skin);
+            analyses.add(analysis);
+            skinAnalysisRepository.save(analysis);
+        }
+        
+        // Re-treinar modelo
+        mlTrainer.refitAndPersist(analyses);
+        
+        // Retornar resumo
+        return buildSummary(analyses);
+    }
+}
+```
+
+## Referências
+
+- [SkinAnalysisService.java](mdc:src/main/java/com/dash/dash_analitics/service/SkinAnalysisService.java) - Service principal
+- [PricingStrategy.java](mdc:src/main/java/com/dash/dash_analitics/service/PricingStrategy.java) - Estratégia de preços
+- [FeatureExtractor.java](mdc:src/main/java/com/dash/dash_analitics/service/FeatureExtractor.java) - Extrator de features
+- [MlScorer.java](mdc:src/main/java/com/dash/dash_analitics/ml/MlScorer.java) - Scorer de ML
+- [MlTrainer.java](mdc:src/main/java/com/dash/dash_analitics/ml/MlTrainer.java) - Treinador de ML
+- [AnsiLogger.java](mdc:src/main/java/com/dash/dash_analitics/util/AnsiLogger.java) - Logger colorido

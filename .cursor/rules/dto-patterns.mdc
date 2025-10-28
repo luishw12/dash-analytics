@@ -1,0 +1,66 @@
+---
+globs: **/dto/*.java
+description: Padrões para DTOs do projeto
+---
+
+# Padrões para DTOs
+
+## Estrutura Padrão
+
+Todos os DTOs devem seguir este padrão:
+
+1. **Anotações Jackson**: Use `@JsonProperty` para mapear campos JSON
+2. **Construtores**: Sempre incluir construtor padrão e construtor com parâmetros
+3. **Getters/Setters**: Gerar para todas as propriedades
+4. **Documentação**: Incluir JavaDoc para classes e métodos importantes
+
+## Exemplo de DTO
+
+```java
+public class ExampleDTO {
+    @JsonProperty("field_name")
+    private String fieldName;
+    
+    // Construtores
+    public ExampleDTO() {}
+    
+    public ExampleDTO(String fieldName) {
+        this.fieldName = fieldName;
+    }
+    
+    // Getters e Setters
+    public String getFieldName() { return fieldName; }
+    public void setFieldName(String fieldName) { this.fieldName = fieldName; }
+}
+```
+
+## DTOs Especiais
+
+- **ItemSearchParams**: Usa builder pattern - sempre usar `ItemSearchParams.builder()`
+- **Response DTOs**: Sempre incluir `count`, `page`, `limit` para paginação
+- **Nested DTOs**: Manter estrutura hierárquica clara
+
+## DTOs de Análise de Skins
+
+### SkinRaw
+- **Estrutura**: Dados brutos da skin
+- **Campos**: `skinNameEn`, `precoAtual`, `precoSteam`, `exterior`, `weapon`, `rarity`, `itemType`, `fonte`, `assetId`
+- **Uso**: Dados brutos para análise
+
+### Features
+- **Estrutura**: Features extraídas para ML
+- **Campos**: `medianaConc`, `mediaConc`, `minConc`, `maxConc`, `stdConc`, `medianaHist`, `mediaHist`, `minHist`, `maxHist`, `stdHist`, `volHist`, `vendas24h`, `vendas7d`, `tempoUltimaVendaSec`, `liquidezNorm`, `volatilidadeNorm`, `zScoreConc`, `zScoreHist`, `skinNameEn`
+- **Uso**: Features para ML e análise
+
+### AnalysisSummary
+- **Estrutura**: Resumo da análise
+- **Campos**: `totalAnalisadas`, `mediaScore`, `topSkins`
+- **Uso**: Resumo retornado pelo endpoint
+
+## Referências
+
+- [ItemResponseDTO.java](mdc:src/main/java/com/dash/dash_analitics/dto/ItemResponseDTO.java) - Exemplo de response principal
+- [ItemSearchParams.java](mdc:src/main/java/com/dash/dash_analitics/dto/ItemSearchParams.java) - Exemplo de builder pattern
+- [SkinRaw.java](mdc:src/main/java/com/dash/dash_analitics/model/SkinRaw.java) - Dados brutos de skin
+- [Features.java](mdc:src/main/java/com/dash/dash_analitics/model/Features.java) - Features para ML
+- [AnalysisSummary.java](mdc:src/main/java/com/dash/dash_analitics/model/AnalysisSummary.java) - Resumo de análise

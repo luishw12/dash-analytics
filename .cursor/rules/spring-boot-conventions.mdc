@@ -1,0 +1,75 @@
+---
+globs: **/*.java
+description: Convenções do Spring Boot para o projeto
+---
+
+# Convenções do Spring Boot
+
+## Estrutura de Pacotes
+
+- **com.dash.dash_analitics**: Pacote raiz
+- **dto**: Data Transfer Objects
+- **service**: Lógica de negócio
+- **controller**: Endpoints REST
+- **config**: Configurações
+- **example**: Exemplos de uso
+
+## Anotações Principais
+
+### Classes
+- `@SpringBootApplication`: Classe principal
+- `@Service`: Classes de serviço
+- `@RestController`: Controllers REST
+- `@Configuration`: Classes de configuração
+- `@Component`: Componentes gerais
+
+### Injeção de Dependência
+- `@Autowired`: Injeção automática
+- `@Value`: Injeção de propriedades
+- `@Bean`: Definição de beans
+
+## Configuração
+
+### application.properties
+```properties
+# API Configuration
+dashskins.api.base-url=https://dashskins.com.br
+dashskins.api.timeout=30000
+
+# Server Configuration
+server.port=8080
+
+# Logging
+logging.level.com.dash.dash_analitics=DEBUG
+```
+
+### Dependências Maven
+- `spring-boot-starter-web`: Web e REST
+- `spring-boot-starter-data-jpa`: JPA e banco de dados
+- `jackson-databind`: Serialização JSON
+- `postgresql`: Driver PostgreSQL
+- `tribuo-regression-sgd`: ML library
+- `tribuo-core`: Core ML
+- `jansi`: Logs coloridos
+- `caffeine`: Cache em memória
+- `lombok`: Redução de boilerplate
+
+## Configurações de Análise de Skins
+
+### SkinAnalysisProperties
+- **@ConfigurationProperties**: `skins.analysis`
+- **Campos**: `taxaVenda`, `apiTimeoutMs`, `cacheTtlSeconds`, `limit`, `pesoMargem`, `pesoLiquidez`, `pesoDesconto`, `pesoVolatilidade`
+- **Uso**: Configurações específicas para análise
+
+### CacheConfig
+- **@Configuration**: Configuração de cache
+- **Caffeine**: Cache em memória com TTL configurável
+- **Uso**: Cache de respostas da API
+
+## Referências
+
+- [DashAnaliticsApplication.java](mdc:src/main/java/com/dash/dash_analitics/DashAnaliticsApplication.java) - Classe principal
+- [pom.xml](mdc:pom.xml) - Dependências
+- [application.properties](mdc:src/main/resources/application.properties) - Configurações
+- [SkinAnalysisProperties.java](mdc:src/main/java/com/dash/dash_analitics/config/SkinAnalysisProperties.java) - Propriedades de análise
+- [CacheConfig.java](mdc:src/main/java/com/dash/dash_analitics/config/CacheConfig.java) - Configuração de cache

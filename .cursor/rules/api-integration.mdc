@@ -1,0 +1,69 @@
+---
+description: Padrões para integração com APIs externas
+---
+
+# Padrões para Integração com APIs
+
+## Configuração de API
+
+Sempre usar configuração centralizada:
+
+1. **ApiConfig**: Classe de configuração com `@Configuration`
+2. **Propriedades**: Usar `@Value` para injetar valores do `application.properties`
+3. **RestTemplate**: Bean configurado para requisições HTTP
+4. **Timeout**: Configurar timeout adequado
+
+## Padrões de Requisição
+
+### Construção de URI
+```java
+private URI buildUri(SearchParams params) {
+    String baseUrl = apiConfig.getBaseUrl() + "/endpoint";
+    
+    Map<String, String> queryParams = new HashMap<>();
+    queryParams.put("param1", params.getParam1());
+    queryParams.put("param2", params.getParam2());
+    
+    UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(baseUrl);
+    queryParams.forEach(builder::queryParam);
+    
+    return builder.build().toUri();
+}
+```
+
+### Tratamento de Response
+```java
+public ResponseDTO searchItems(SearchParams params) {
+    URI uri = buildUri(params);
+    return restTemplate.getForObject(uri, ResponseDTO.class);
+}
+```
+
+## Configuração de Propriedades
+
+No `application.properties`:
+```properties
+api.base-url=https://api.example.com
+api.timeout=30000
+```
+
+## Integração com Análise de Skins
+
+### SkinAnalysisService
+- **Busca Skins**: `fetchRecentSkins(int limit)`
+- **Cache**: Usa Caffeine para cache de respostas
+- **Timeout**: 5 segundos para chamadas externas
+- **Retry**: Exponencial para 429/5xx
+
+### Padrões de Cache
+- **TTL**: 90 segundos por padrão
+- **Tamanho**: 1000 entradas por padrão
+- **Chave**: baseada em parâmetros da requisição
+
+## Referências
+
+- [ApiConfig.java](mdc:src/main/java/com/dash/dash_analitics/config/ApiConfig.java) - Configuração de API
+- [ItemApiService.java](mdc:src/main/java/com/dash/dash_analitics/service/ItemApiService.java) - Exemplo de integração
+- [SkinAnalysisService.java](mdc:src/main/java/com/dash/dash_analitics/service/SkinAnalysisService.java) - Service de análise
+- [CacheConfig.java](mdc:src/main/java/com/dash/dash_analitics/config/CacheConfig.java) - Configuração de cache
+- [application.properties](mdc:src/main/resources/application.properties) - Configurações

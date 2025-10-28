@@ -1,0 +1,42 @@
+# Arquivos do Git
+.git
+.gitignore
+
+# Arquivos do Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Arquivos do IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# Arquivos de backup
+*.bak
+*.backup
+
+# Arquivos de documentação
+README.md
+*.md
+
+# Arquivos de teste
+src/test/
+
+# Arquivos de configuração local
+.env
+.env.local
+
+

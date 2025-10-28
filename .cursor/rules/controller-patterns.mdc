@@ -1,0 +1,74 @@
+---
+globs: **/controller/*.java
+description: Padrões para Controllers REST
+---
+
+# Padrões para Controllers REST
+
+## Estrutura de Controller
+
+Todos os controllers devem seguir estes padrões:
+
+1. **Anotações**: `@RestController`, `@RequestMapping`, `@CrossOrigin`
+2. **Injeção de Service**: Usar `@Autowired` para services
+3. **Mapeamento de Endpoints**: Usar `@GetMapping`, `@PostMapping`, etc.
+4. **ResponseEntity**: Sempre retornar `ResponseEntity<T>`
+5. **Validação**: Usar `@RequestParam`, `@PathVariable`, `@RequestBody`
+
+## Padrões de Endpoints
+
+### GET Endpoints
+- **Lista**: `GET /api/resource` - Listar todos
+- **Por ID**: `GET /api/resource/{id}` - Buscar por ID
+- **Busca**: `GET /api/resource/search?q={term}` - Buscar por termo
+- **Filtros**: `GET /api/resource/type/{type}` - Filtrar por tipo
+
+### POST Endpoints
+- **Criar**: `POST /api/resource` - Criar novo
+- **Busca Avançada**: `POST /api/resource/search/advanced` - Busca complexa
+
+## Exemplo de Controller
+
+```java
+@RestController
+@RequestMapping("/api/items")
+@CrossOrigin(origins = "*")
+public class ItemController {
+    
+    @Autowired
+    private ItemService itemService;
+    
+    @GetMapping
+    public ResponseEntity<ItemResponseDTO> getAllItems() {
+        ItemResponseDTO response = itemService.getAllItems();
+        return ResponseEntity.ok(response);
+    }
+    
+    @GetMapping("/search")
+    public ResponseEntity<ItemResponseDTO> searchItems(@RequestParam String q) {
+        ItemResponseDTO response = itemService.searchByTerm(q);
+        return ResponseEntity.ok(response);
+    }
+}
+```
+
+## Padrões Específicos
+
+### Controller de Trade Records
+- **Busca por Item**: `GET /api/trade-records/item/{itemId}`
+- **Busca Customizada**: `GET /api/trade-records/item/{itemId}/custom`
+- **Busca Múltipla**: `GET /api/trade-records/items`
+- **Estatísticas**: `GET /api/trade-records/item/{itemId}/stats`
+- **Filtros**: `GET /api/trade-records/item/{itemId}/filtered`
+
+### Controller de Análise de Skins
+- **Análise Recente**: `POST /api/skins/analysis/recent`
+- **Parâmetros**: `@RequestParam(required = false) Integer limit`
+- **Response**: `ResponseEntity<String>` (resumo em texto)
+- **Tratamento de Erro**: `handleAnalysisError(Exception e)`
+
+## Referências
+
+- [ItemController.java](mdc:src/main/java/com/dash/dash_analitics/controller/ItemController.java) - Controller principal do projeto
+- [TradeRecordController.java](mdc:src/main/java/com/dash/dash_analitics/controller/TradeRecordController.java) - Controller de trade records
+- [SkinAnalysisController.java](mdc:src/main/java/com/dash/dash_analitics/controller/SkinAnalysisController.java) - Controller de análise de skins

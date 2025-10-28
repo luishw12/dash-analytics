@@ -1,0 +1,58 @@
+---
+globs: **/*.md,**/*.java
+description: Padrões de documentação para o projeto
+---
+
+# Padrões de Documentação
+
+## Documentação de Código
+
+### JavaDoc
+- **Classes**: Descrever propósito e responsabilidades
+- **Métodos**: Descrever parâmetros, retorno e exceções
+- **Campos**: Descrever propósito quando necessário
+
+### Comentários
+- **Comentários de Bloco**: Para seções complexas
+- **Comentários de Linha**: Para explicações breves
+- **TODO**: Para tarefas pendentes
+
+## Documentação de API
+
+### Endpoints
+- **Descrição**: Propósito do endpoint
+- **Parâmetros**: Tipos e descrições
+- **Response**: Estrutura da resposta
+- **Exemplos**: Casos de uso
+
+### DTOs
+- **Campos**: Descrição de cada campo
+- **Validações**: Regras de validação
+- **Exemplos**: Valores de exemplo
+
+## Documentação de ML
+
+### Features
+- **Descrição**: O que cada feature representa
+- **Normalização**: Como é normalizada
+- **Range**: Valores esperados
+
+### Modelos
+- **Algoritmo**: Algoritmo usado
+- **Features**: Features de entrada
+- **Output**: Formato da saída
+- **Performance**: Métricas de performance
+
+## Documentação de Configuração
+
+### Propriedades
+- **Descrição**: O que a propriedade controla
+- **Valor Padrão**: Valor padrão
+- **Range**: Valores válidos
+- **Exemplo**: Exemplo de uso
+
+## Referências
+
+- [SKIN_ANALYSIS_README.md](mdc:SKIN_ANALYSIS_README.md) - Documentação principal do sistema
+- [DTOs README.md](mdc:src/main/java/com/dash/dash_analitics/dto/README.md) - Documentação dos DTOs
+- [DOCKER.md](mdc:DOCKER.md) - Documentação do Docker
